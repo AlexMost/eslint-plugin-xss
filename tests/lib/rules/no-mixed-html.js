@@ -30,6 +30,11 @@ ruleTester.run( 'require-encode', rule, {
         'foo( text )',
         'x.foo( text )',
         'html.foo( text )',
+        'f()( text )',
+        'match( /<html>/ )',
+
+        // TODO: Find a way to add test for lone 'return'.
+        'function v() { return console.log( optionator.generateHelp() ); }',
         {
             code: 'test.html( html )',
             options: [ { functions: { '.html': { htmlInput: true, htmlOutput: true } } } ]
@@ -41,6 +46,18 @@ ruleTester.run( 'require-encode', rule, {
         {
             code: 'test.html( \'<img src="zwK7XG6.gif">\' )',
             options: [ { functions: { '.html': { htmlInput: true } } } ],
+        },
+        {
+            code: 'window.document.write( \'<img src="zwK7XG6.gif">\' )',
+            options: [ { functions: { 'window.document.write': { htmlInput: true } } } ],
+        },
+        {
+            code: 'window.document.write( \'<img src="zwK7XG6.gif">\' )',
+            options: [ { functions: { '.document.write': { htmlInput: true } } } ],
+        },
+        {
+            code: 'window.document.write( \'<img src="zwK7XG6.gif">\' )',
+            options: [ { functions: { '.write': { htmlInput: true } } } ],
         },
         'var x = "a" + "b";',
         {
@@ -115,6 +132,10 @@ ruleTester.run( 'require-encode', rule, {
         'text = /*safe*/ html[ 0 ]',
         'html = /*safe*/ window.document[ 0 ]',
         {
+            code: 'if( !$( /*safe*/ document.element ).is() ) {}',
+            options: [ { functions: { '$': { htmlInput: true, safe: [ 'document', 'this', 'window' ] } } } ]
+        },
+        {
             code: 'var prompt = $( "<div>" + "<span>" + /* safe */ text + "</span>" + /* safe */ value + "</div>" )',
             options: [ { functions: { '$': { htmlInput: true } } } ]
         },
@@ -131,6 +152,10 @@ ruleTester.run( 'require-encode', rule, {
         {
             code: '$( document )',
             options: [ { functions: { '$': { htmlInput: true, safe: [ 'document' ] } } } ],
+        },
+        {
+            code: '$( foobar )',
+            options: [ { functions: { '$': { htmlInput: true, safe: true } } } ],
         },
         {
             code: '$( ".foo" )',
@@ -226,13 +251,59 @@ ruleTester.run( 'require-encode', rule, {
             } ]
         },
         {
+            code: 'write( html )',
+            errors: [ {
+                message: 'HTML passed in to function \'write\'',
+            } ]
+        },
+        {
+            code: 'f()( html )',
+            errors: [ {
+                message: 'HTML passed in to function \'f()\'',
+            } ]
+        },
+        {
             code: 'x.html( "<div>" + text + "</div>" )',
             options: [ { functions: { '.html': { htmlInput: true } } } ],
             errors: [ {
                 message: 'Unencoded input \'text\' used in HTML context',
             } ]
         },
-
+        {
+            code: 'window.document.write( value )',
+            options: [ { functions: { 'window.document.write': { htmlInput: true } } } ],
+            errors: [ {
+                message: 'Unencoded input \'value\' used in HTML context',
+            } ]
+        },
+        {
+            code: 'window.document.write( value )',
+            options: [ { functions: { '.document.write': { htmlInput: true } } } ],
+            errors: [ {
+                message: 'Unencoded input \'value\' used in HTML context',
+            } ]
+        },
+        {
+            code: 'window.document.write( value )',
+            options: [ { functions: { '.write': { htmlInput: true } } } ],
+            errors: [ {
+                message: 'Unencoded input \'value\' used in HTML context',
+            } ]
+        },
+        {
+            code: 'write( html )',
+            options: [ { functions: { '.write': { htmlInput: true } } } ],
+            errors: [ {
+                message: 'HTML passed in to function \'write\'',
+            } ]
+        },
+        {
+            code: 'document.write( html )',
+            options: [ { functions: { '.document.write': { htmlInput: true } } } ],
+            errors: [ {
+                message: 'HTML passed in to function \'document.write\'',
+            } ]
+        },
         {
             code: 'var asHtml = text',
             errors: [ {
@@ -366,7 +437,12 @@ ruleTester.run( 'require-encode', rule, {
                 message: 'Unencoded input \'text\' used in HTML context',
             } ]
         },
-
+        {
+            code: '_ = { text: "<html>" }',
+            errors: [ {
+                message: 'Non-HTML variable \'text\' is used to store raw HTML',
+            } ]
+        },
         {
             code: 'arr = [ html ]',
             errors: [ {

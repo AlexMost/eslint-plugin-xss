@@ -70,7 +70,7 @@ var text = textbox.value;
 #### `htmlVariableRules`, `htmlFunctionRules`
 
 `htmlVariableRules` and `htmlFunctionRules` specify the naming convention used
-for storing HTML variables and defining functions returnign HTML values. Both
+for storing HTML variables and defining functions returning HTML values. Both
 of these options are defined as Regex-arrays. The regex options, such as case
 insensitive matching can be defined with a delimiting '/'.
 
@@ -108,7 +108,8 @@ insensitive matching can be defined with a delimiting '/'.
   functions. The jQuery function `$()` is often used with HTML or CSS input,
   which should be encoded - but it may also be used to construct jQuery-lists
   from DOM elements - the two most common usages being: `$( document )` and `$(
-  this )`.
+  this )`. The value should be either `true`/`false` for blanket safety or an
+  array of accepted variable names.
 
 
 ## When Not To Use It
@@ -118,4 +119,4 @@ safely disable this rule.
 
 ## Further Reading
 
-- [XSS Prevention CHeat Sheet - OWASP](https://www.owasp.org/index.php/XSS_%28Cross_Site_Scripting%29_Prevention_Cheat_Sheet)
+- [XSS Prevention CHeat Sheet - OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
