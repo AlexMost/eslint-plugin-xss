@@ -127,10 +127,8 @@ ruleTester.run( 'require-encode', rule, {
         'html = "<div>" + /*safe*/ obj.value + "</div>"',
         'text = /*safe*/ stuffAsHtml()',
         'html = /*safe*/ getElement()',
-        'html = /*safe*/ getElement()',
         'x = /*safe*/ "This is not <html>" + text',
         'text = /*safe*/ stuffAsHtml() + text',
-        'text = /*safe*/ ( "<div>" + "</div>" )',
         'text = /*safe*/ html[ 0 ]',
         'html = /*safe*/ window.document[ 0 ]',
         {
@@ -145,7 +143,7 @@ ruleTester.run( 'require-encode', rule, {
         'obj = { foo: stuff() }',
         {
             code: 'html = foo.asHtml()',
-            options: [ { htmlFunctionRules: [ '\.asHtml$' ] } ]
+            options: [ { htmlFunctionRules: [ '\.asHtml$' ] } ] // eslint-disable-line no-useless-escape -- regex needs literal dot
         },
         {
             code: 'html = fullHtml.left( offset )',
@@ -185,39 +183,39 @@ ruleTester.run( 'require-encode', rule, {
         '(function() { return "<div>" })',
         '(function() { return input })',
         {
-            parserOptions: { ecmaVersion: 6 },
+            languageOptions: { ecmaVersion: 6 },
             code: '(() => "<div>")',
         },
         {
-            parserOptions: { ecmaVersion: 6 },
+            languageOptions: { ecmaVersion: 6 },
             code: '(() => html)',
         },
         {
-            parserOptions: { ecmaVersion: 6 },
+            languageOptions: { ecmaVersion: 6 },
             code: 'text = (html) => input',
         },
         {
-            parserOptions: { ecmaVersion: 6 },
+            languageOptions: { ecmaVersion: 6 },
             code: '(() => input)',
         },
         {
-            parserOptions: { ecmaVersion: 6 },
+            languageOptions: { ecmaVersion: 6 },
             code: 'html = () => { return "<div>" }',
         },
         {
-            parserOptions: { ecmaVersion: 6 },
+            languageOptions: { ecmaVersion: 6 },
             code: 'text = () => { return input }',
         },
         {
-            parserOptions: { ecmaVersion: 6 },
+            languageOptions: { ecmaVersion: 6 },
             code: 'text = ( html ) => { return input }',
         },
         {
-            parserOptions: { ecmaVersion: 6 },
+            languageOptions: { ecmaVersion: 6 },
             code: '(() => { return "<div>" })',
         },
         {
-            parserOptions: { ecmaVersion: 6 },
+            languageOptions: { ecmaVersion: 6 },
             code: '(() => { return input })',
         },
 
@@ -228,7 +226,12 @@ ruleTester.run( 'require-encode', rule, {
     ],
 
     invalid: [
-
+        {
+            code: 'text = /*safe*/ ( "<div>" + "</div>" )',
+            errors: [ {
+                message: "Non-HTML variable 'text' is used to store raw HTML",
+            } ]
+        },
         {
             code: 'var html = "<div>" + text + "</div>"',
             errors: [ {
@@ -527,7 +530,7 @@ ruleTester.run( 'require-encode', rule, {
             ]
         },
         {
-            parserOptions: { ecmaVersion: 6 },
+            languageOptions: { ecmaVersion: 6 },
             code: 'var bar = y => "<div>"',
             options: [ { htmlFunctionRules: [ 'AsHtml$' ] } ],
             errors: [
@@ -557,7 +560,7 @@ ruleTester.run( 'require-encode', rule, {
             ]
         },
         {
-            parserOptions: { ecmaVersion: 6 },
+            languageOptions: { ecmaVersion: 6 },
             code: 'var barAsHtml = y => y',
             options: [ { htmlFunctionRules: [ 'AsHtml$' ] } ],
             errors: [
